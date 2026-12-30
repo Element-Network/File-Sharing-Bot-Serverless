@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Bot app</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:var(--tg-theme-bg-color,#fff);
+    --text:var(--tg-theme-text-color,#111);
+    --hint:var(--tg-theme-hint-color,#707579);
+    --card:var(--tg-theme-secondary-bg-color,#f2f2f5);
+    --btn:var(--tg-theme-button-color,#2481cc);
+    --btn-text:var(--tg-theme-button-text-color,#fff);
+    --danger:#e53935;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  h1{font-size:20px;margin:0}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .card{background:var(--card);border-radius:var(--radius);padding:14px;overflow-wrap:anywhere}
+  .label{display:block;color:var(--hint);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .value{font-weight:600}
+  button{
+    background:var(--btn);color:var(--btn-text);border:0;border-radius:10px;
+    padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px;
+  }
+  button.secondary{background:var(--card);color:var(--text)}
+  button[aria-current="page"]{outline:2px solid var(--btn);outline-offset:2px}
+  button:disabled{opacity:.55;cursor:wait}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+  label{font-weight:600;display:block;margin-bottom:6px}
+  textarea,input[type="text"],input[type="password"]{
+    width:100%;padding:11px;border-radius:10px;font:inherit;
+    border:1px solid var(--hint);background:var(--bg);color:var(--text);
+  }
+  textarea{min-height:84px;resize:vertical}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .switch{position:relative;width:52px;height:32px;flex:0 0 auto}
+  .switch input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .track{position:absolute;inset:0;border-radius:999px;background:var(--hint);pointer-events:none;transition:background .15s}
+  .track::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+  .switch input:checked + .track{background:var(--btn)}
+  .switch input:checked + .track::after{transform:translateX(20px)}
+  .switch input:focus-visible + .track{outline:2px solid var(--btn);outline-offset:2px}
+  .status{color:var(--hint);margin-top:8px;min-height:1.4em}
+  .error{background:var(--card);border-left:4px solid var(--danger);border-radius:var(--radius);padding:14px}
+  progress{width:100%;height:10px;accent-color:var(--btn)}
+  video,audio,img{max-width:100%;width:100%;border-radius:var(--radius);display:block}
+  .hero{
+    position:relative;overflow:hidden;text-align:center;
+    padding:26px 16px 20px;margin-bottom:14px;border-radius:20px;
+    background:
+      radial-gradient(420px 180px at 50% -60px,color-mix(in srgb,var(--btn) 45%,transparent),transparent 70%),
+      var(--card);
+  }
+  .avatar-wrap{
+    width:96px;height:96px;margin:0 auto 12px;padding:3px;border-radius:50%;
+    background:conic-gradient(from 210deg,#f6c453,#e86aa8,#7b61ff,#2ea6ff,#f6c453);
+    box-shadow:0 10px 28px rgb(0 0 0/.22);
+  }
+  .avatar{
+    width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;
+    background:var(--btn);color:var(--btn-text);
+  }
+  .avatar-fallback{
+    display:grid;place-items:center;font-size:34px;font-weight:800;letter-spacing:.02em;
+  }
+  .hero h2{margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+  .handle{color:var(--hint);margin-top:3px;overflow-wrap:anywhere}
+  .badges{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .badge{
+    padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;
+    background:color-mix(in srgb,var(--btn) 18%,var(--card));color:var(--text);
+  }
+  .badge.gold{background:linear-gradient(135deg,#f6c453,#ffdf8e);color:#4a3200}
+  .badge.danger{background:var(--danger);color:#fff}
+  .copy-id{margin-top:12px;padding:8px 13px;min-height:38px;font-size:13px}
+  .section-title{font-size:15px;margin:18px 2px 9px}
+  .skeleton{height:76px;border-radius:var(--radius);background:var(--card);animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  @media (prefers-reduced-motion:reduce){.skeleton{animation:none}.track,.track::after{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">My account</h1>
+  <nav id="nav" aria-label="Main"></nav>
+</header>
+<main id="main" aria-live="polite"></main>
+
+<script>
+"use strict";
+const tg = window.Telegram?.WebApp;
+if (!tg) {
+  document.getElementById("main").textContent = "Open this app inside Telegram.";
+  throw new Error("Telegram WebApp unavailable");
+}
+tg.ready();
+tg.expand();
+try { tg.setHeaderColor("bg_color"); tg.setBackgroundColor("bg_color"); } catch {}
+
+const main = document.getElementById("main");
+const nav = document.getElementById("nav");
+const title = document.getElementById("title");
+
+// --- Safety limits (client-side guardrails; the server must enforce its own) ---
+const MAX_MEDIA_BYTES = 100 * 1024 * 1024; // 100 MB in memory, hard stop
+const MAX_CHUNKS = 2000;
+const MAX_SETTING_CHARS = 4000;
+const CALL_TIMEOUT_MS = 20000;
+const MEDIA_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+const ALLOWED_MIME = new Set([
+  "image/jpeg","image/png","image/gif","image/webp",
+  "video/mp4","video/webm","video/quicktime",
+  "audio/mpeg","audio/ogg","audio/wav","audio/mp4",
+]);
+
+// textContent only, so saved/server text can never run as code (no innerHTML anywhere)
+const el = (tag, text, parent = main) => {
+  const node = parent.appendChild(document.createElement(tag));
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+// Serverless call with timeout. Errors are normalized: never echo raw server
+// errors (stack traces, SQL, paths) into the UI.
+const call = (name, input = {}) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error("Request timed out. Try again.")), CALL_TIMEOUT_MS);
+  try {
+    tg.Serverless.call(name, input, (err, result) => {
+      clearTimeout(timer);
+      if (err) reject(new Error("Something went wrong. Try again."));
+      else resolve(result);
+    });
+  } catch {
+    clearTimeout(timer);
+    reject(new Error("Something went wrong. Try again."));
+  }
+});
+
+// Cancel stale renders when the user switches screens mid-request
+let viewSeq = 0;
+const nextView = () => ++viewSeq;
+const isCurrent = (seq) => seq === viewSeq;
+
+let objectUrl = null;
+function releaseMedia() {
+  if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+}
+addEventListener("pagehide", releaseMedia);
+
+function showLoading(label) {
+  releaseMedia();
+  main.textContent = "";
+  el("p", label).className = "status";
+  const grid = el("div"); grid.className = "grid";
+  for (let i = 0; i < 4; i++) el("div", undefined, grid).className = "skeleton";
+}
+
+function showError(message, retry) {
+  main.textContent = "";
+  const box = el("div"); box.className = "error";
+  el("p", message, box);
+  if (retry) el("button", "Retry", box).onclick = () => guard(retry);
+}
+
+const guard = (task) => Promise.resolve()
+  .then(task)
+  .catch(() => showError("Something went wrong. Try again.", task));
+
+function setNav(isStaff, current) {
+  nav.textContent = "";
+  const accountBtn = el("button", "My account", nav);
+  accountBtn.className = current === "account" ? "" : "secondary";
+  if (current === "account") accountBtn.setAttribute("aria-current", "page");
+  accountBtn.onclick = () => guard(account);
+
+  // Hiding this button is only UX. The server MUST re-check staff rights
+  // on every "settings" call — never trust isStaff from the client.
+  if (isStaff) {
+    const settingsBtn = el("button", "Settings", nav);
+    settingsBtn.className = current === "settings" ? "" : "secondary";
+    if (current === "settings") settingsBtn.setAttribute("aria-current", "page");
+    settingsBtn.onclick = () => guard(settings);
+  }
+}
+
+const normKey = (key) => String(key).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function pick(info, names) {
+  const wanted = new Set(names.map(normKey));
+  for (const [key, value] of Object.entries(info ?? {})) {
+    if (wanted.has(normKey(key))) return value;
+  }
+  return undefined;
+}
+
+function truthy(value) {
+  if (typeof value === "number") return value > Date.now() / 1000; // expiry timestamp
+  if (typeof value === "string") return !["", "no", "false", "none", "n/a", "0"].includes(value.trim().toLowerCase());
+  return Boolean(value);
+}
+
+// Only load a PFP from Telegram hosts, this origin, or a small raster data URL
+// returned by your server. Never put a Bot API file URL in the frontend:
+// it contains your bot token. Proxy/cache the photo server-side instead.
+function safePhotoUrl(value) {
+  if (typeof value !== "string" || value.length > 2_000_000) return null;
+  if (/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
+  try {
+    const url = new URL(value, location.href);
+    const host = url.hostname.toLowerCase();
+    const allowed =
+      url.origin === location.origin ||
+      host === "t.me" ||
+      host === "telegram.org" ||
+      host.endsWith(".telegram.org");
+    return url.protocol === "https:" && !url.username && !url.password && allowed
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function formatValue(label, value) {
+  const key = normKey(label);
+  if (["premium", "verified", "expirydate", "verifyexpirydate"].includes(key)) {
+    const ts = Number(value);
+    if (ts > 0) {
+      const date = new Date(ts > 1e12 ? ts : ts * 1000);
+      const formatted = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kathmandu", // Nepali time, UTC+5:45
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", hour12: true,
+      }).format(date) + " NPT";
+      return key.includes("expiry") ? formatted : "until " + formatted;
+    }
+    if (typeof value === "boolean") return value ? "Yes" : "No";
+  }
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "object") return "—"; // never dump raw objects
+  return String(value);
+}
+
+const ACCOUNT_SECTIONS = [
+  ["&#128081; Account", ["userid", "username", "dcid", "admin", "refers", "referrals", "uploader", "banned"]],
+  ["&#128197; Account Age & Activity", ["created", "age", "status"]],
+  ["&#128142; Premium", ["premium", "expiresin", "expirydate"]],
+  ["&#9989; Verified & Credits", ["verified", "verifyexpiresin", "credits"]],
+];
+const PROFILE_KEYS = new Set([
+  "name", "fullname", "firstname", "lastname", "photo", "photourl", "pfp", "avatar", "avatarurl",
+]);
+
+async function account() {
+  const seq = nextView();
+  title.textContent = "My account";
+  showLoading("Loading your account…");
+  const result = await call("me");
+  if (!isCurrent(seq)) return;
+
+  const info = result?.info ?? {};
+  const profile = result?.profile ?? {};
+  const tgUser = tg.initDataUnsafe?.user ?? {}; // display only; server data wins
+  setNav(Boolean(result?.isStaff), "account");
+  main.textContent = "";
+
+  const firstName = profile.firstName ?? pick(info, ["firstName"]) ?? tgUser.first_name ?? "";
+  const lastName = profile.lastName ?? pick(info, ["lastName"]) ?? tgUser.last_name ?? "";
+  const name = String(profile.name ?? pick(info, ["name", "fullName"]) ??
+    [firstName, lastName].filter(Boolean).join(" ") ?? "").trim() || "Telegram user";
+  const username = String(profile.username ?? pick(info, ["username"]) ?? tgUser.username ?? "")
+    .replace(/^@/, "");
+  const userId = profile.id ?? pick(info, ["userId", "id"]) ?? tgUser.id;
+  const photoUrl = safePhotoUrl(
+    profile.photoUrl ?? profile.pfp ?? pick(info, ["photoUrl", "photo", "pfp", "avatarUrl", "avatar"]) ??
+    tgUser.photo_url
+  );
+
+  // --- Hero / PFP card ---
+  const hero = el("section"); hero.className = "hero";
+  const avatarWrap = el("div", undefined, hero); avatarWrap.className = "avatar-wrap";
+
+  const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "TG";
+  const fallback = el("div", initials, avatarWrap);
+  fallback.className = "avatar avatar-fallback";
+  fallback.setAttribute("aria-hidden", "true");
+
+  if (photoUrl) {
+    const img = el("img", undefined, avatarWrap);
+    img.className = "avatar";
+    img.alt = name + " profile photo";
+    img.referrerPolicy = "no-referrer";
+    img.decoding = "async";
+    img.style.display = "none";
+    img.onload = () => { fallback.remove(); img.style.display = "block"; };
+    img.onerror = () => img.remove(); // keep initials if the PFP fails
+    img.src = photoUrl;
+  }
+
+  el("h2", name, hero);
+  el("div", username ? "@" + username : "No username", hero).className = "handle";
+
+  const badges = el("div", undefined, hero); badges.className = "badges";
+  const addBadge = (text, className = "") => {
+    const badge = el("span", text, badges);
+    badge.className = "badge " + className;
+  };
+  if (truthy(pick(info, ["premium"]))) addBadge("&#128142; Premium", "gold");
+  if (truthy(pick(info, ["verified"]))) addBadge("&#9989; Verified");
+  if (truthy(pick(info, ["admin"]))) addBadge("&#128081; Admin", "gold");
+  if (truthy(pick(info, ["uploader"]))) addBadge("&#11014;&#65039; Uploader");
+  if (truthy(pick(info, ["banned"]))) addBadge("&#128683; Banned", "danger");
+  if (!badges.children.length) addBadge("&#128313; Member");
+
+  if (userId !== undefined && userId !== null && userId !== "") {
+    const copy = el("button", "Copy ID: " + userId, hero);
+    copy.className = "secondary copy-id";
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(String(userId));
+        copy.textContent = "Copied &#10003;";
+        try { tg.HapticFeedback?.notificationOccurred("success"); } catch {}
+        setTimeout(() => { copy.textContent = "Copy ID: " + userId; }, 1600);
+      } catch {
+        copy.textContent = "ID: " + userId;
+      }
+    };
+  }
+
+  // --- Grouped info cards, matching the bot's User Info layout ---
+  const entries = Object.entries(info)
+    .filter(([label]) => !PROFILE_KEYS.has(normKey(label)));
+  if (!entries.length) return;
+
+  const used = new Set();
+  const renderCards = (rows) => {
+    const grid = el("div"); grid.className = "grid";
+    for (const [label, value] of rows) {
+      const card = el("section", undefined, grid); card.className = "card";
+      el("span", label, card).className = "label";
+      el("span", formatValue(label, value), card).className = "value";
+    }
+  };
+
+  for (const [heading, keys] of ACCOUNT_SECTIONS) {
+    const rows = entries.filter(([label]) => keys.includes(normKey(label)));
+    if (!rows.length) continue;
+    rows.forEach(([label]) => used.add(label));
+    el("h3", heading).className = "section-title";
+    renderCards(rows);
+  }
+
+  const rest = entries.filter(([label]) => !used.has(label));
+  if (rest.length) {
+    el("h3", "More").className = "section-title";
+    renderCards(rest);
+  }
+}
+
+async function settings() {
+  const seq = nextView();
+  title.textContent = "Settings";
+  showLoading("Loading settings…");
+  const { items } = await call("settings");
+  if (!isCurrent(seq)) return;
+
+  setNav(true, "settings");
+  main.textContent = "";
+
+  for (const item of items ?? []) {
+    const card = el("section"); card.className = "card";
+    card.style.marginBottom = "10px";
+    const isSecret = item.key === "adminKey";
+    const fieldId = "setting-" + String(item.key).replace(/[^A-Za-z0-9_-]/g, "");
+
+    let field;
+    if (item.type === "bool") {
+      const row = el("div", undefined, card); row.className = "row";
+      const label = el("label", item.label, row); label.htmlFor = fieldId;
+      const wrap = el("span", undefined, row); wrap.className = "switch";
+      field = el("input", undefined, wrap);
+      field.type = "checkbox"; field.id = fieldId; field.checked = Boolean(item.value);
+      el("span", undefined, wrap).className = "track";
+    } else {
+      const label = el("label", item.label, card); label.htmlFor = fieldId;
+      // Secrets get a password field, are never pre-filled, never autocompleted
+      field = el(isSecret ? "input" : "textarea", undefined, card);
+      field.id = fieldId;
+      if (isSecret) {
+        field.type = "password";
+        field.autocomplete = "new-password";
+        field.placeholder = "Hidden. Type to replace.";
+        field.value = "";
+      } else {
+        field.value = typeof item.value === "string" ? item.value : "";
+        field.maxLength = MAX_SETTING_CHARS;
+      }
+    }
+
+    const status = el("p", "", card); status.className = "status";
+    const save = el("button", "Save", card);
+    save.onclick = async () => {
+      const value = item.type === "bool" ? field.checked : field.value;
+      if (isSecret && !value) { status.textContent = "Type a new value to replace it."; return; }
+      if (typeof value === "string" && value.length > MAX_SETTING_CHARS) {
+        status.textContent = "Too long (max " + MAX_SETTING_CHARS + " characters).";
+        return;
+      }
+      save.disabled = true;
+      status.textContent = "Saving…";
+      try {
+        await call("settings", { key: item.key, value });
+        if (isSecret) field.value = ""; // don't keep secrets sitting in the DOM
+        status.textContent = "Saved &#10003;";
+        try { tg.HapticFeedback?.notificationOccurred("success"); } catch {}
+      } catch {
+        status.textContent = "Could not save. Try again.";
+        try { tg.HapticFeedback?.notificationOccurred("error"); } catch {}
+      } finally {
+        save.disabled = false;
+      }
+    };
+  }
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function play(id) {
+  const seq = nextView();
+  title.textContent = "Media";
+  if (!MEDIA_ID_RE.test(id)) { showError("Invalid media link."); return; }
+
+  releaseMedia();
+  main.textContent = "";
+  const status = el("p", "Loading…"); status.className = "status";
+  const bar = el("progress"); bar.max = 100; bar.value = 0;
+
+  const parts = [];
+  let offset = 0, received = 0, file = null;
+
+  for (let chunk = 0; chunk < MAX_CHUNKS; chunk++) {
+    file = await call("media", { id, offset });
+    if (!isCurrent(seq)) return;
+
+    const size = Number(file?.size);
+    if (!Number.isFinite(size) || size <= 0 || size > MAX_MEDIA_BYTES) {
+      showError("This file is too large to open here."); return;
+    }
+    if (!ALLOWED_MIME.has(file.mime)) {
+      showError("This file type can't be played here."); return;
+    }
+    if (typeof file.data !== "string" || !file.data) {
+      showError("This file could not be loaded."); return;
+    }
+
+    const bytes = base64ToBytes(file.data);
+    parts.push(bytes);
+    received += bytes.length;
+    if (received > MAX_MEDIA_BYTES) { showError("This file is too large to open here."); return; }
+
+    const next = file.next;
+    bar.value = Math.min(100, Math.round((received / size) * 100));
+    status.textContent = "Loading " + bar.value + "%";
+
+    if (next === null || next === undefined) break;
+    // The server must always move forward; a stuck offset would loop forever
+    if (!Number.isFinite(next) || next <= offset) {
+      showError("This file could not be loaded."); return;
+    }
+    offset = next;
+    if (chunk === MAX_CHUNKS - 1) { showError("This file could not be loaded."); return; }
+  }
+
+  if (!isCurrent(seq)) return;
+  main.textContent = "";
+  el("p", typeof file.name === "string" ? file.name : "Media").className = "status";
+
+  const kind = file.mime.split("/")[0]; // image | video | audio (allowlisted above)
+  const player = el(kind === "image" ? "img" : kind);
+  if (kind !== "image") { player.controls = true; player.playsInline = true; }
+  if (kind === "image") player.alt = typeof file.name === "string" ? file.name : "Image";
+  objectUrl = URL.createObjectURL(new Blob(parts, { type: file.mime }));
+  player.src = objectUrl;
+}
+
+const mediaId = new URLSearchParams(location.search).get("m");
+guard(() => (mediaId ? play(mediaId) : account()));
+</script>
+</body>
+</html>
