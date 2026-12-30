@@ -12,6 +12,7 @@
 [![Forks](https://img.shields.io/github/forks/Element-Network/File-Sharing-Bot-Serverless?style=flat-square&logo=github)](https://github.com/Element-Network/File-Sharing-Bot-Serverless/forks)
 [![Element Network](https://img.shields.io/badge/Channel-Element%20Network-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/element_network)
 [![Element Bots](https://img.shields.io/badge/Channel-Element%20Bots-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/element_bots)
+[![Wizard Bots](https://img.shields.io/badge/Channel-Wizard%20Bots-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/Wizard_Bots)
 
 [Features](#-features) • [Clone](#-clone) • [Deploy](#-cli-deployment) • [Configuration](#-configuration) • [Commands](#-commands) • [Credits](#-credits)
 
@@ -36,7 +37,7 @@
 ## ⚡ Quick Start
 
 ```bash
-git clone https://github.com/Element-Network/File-Sharing-Bot-Serverless.git
+git clone [https://github.com/Element-Network/File-Sharing-Bot-Serverless.git](https://github.com/Element-Network/File-Sharing-Bot-Serverless.git)
 cd File-Sharing-Bot-Serverless
 npm install
 # edit tgcloud/lib/env.js before going on
@@ -54,7 +55,7 @@ New to Telegram Serverless? Follow the [step-by-step guide](#-cli-deployment) be
 **HTTPS**
 
 ```bash
-git clone https://github.com/Element-Network/File-Sharing-Bot-Serverless.git
+git clone [https://github.com/Element-Network/File-Sharing-Bot-Serverless.git](https://github.com/Element-Network/File-Sharing-Bot-Serverless.git)
 ```
 
 **SSH**
@@ -72,7 +73,7 @@ gh repo clone Element-Network/File-Sharing-Bot-Serverless
 **Latest commit only**
 
 ```bash
-git clone --depth 1 https://github.com/Element-Network/File-Sharing-Bot-Serverless.git
+git clone --depth 1 [https://github.com/Element-Network/File-Sharing-Bot-Serverless.git](https://github.com/Element-Network/File-Sharing-Bot-Serverless.git)
 ```
 
 ---
@@ -92,7 +93,7 @@ In [@BotFather](https://t.me/BotFather), open your bot → **Serverless** → tu
 ### 2. Clone and install
 
 ```bash
-git clone https://github.com/Element-Network/File-Sharing-Bot-Serverless.git
+git clone [https://github.com/Element-Network/File-Sharing-Bot-Serverless.git](https://github.com/Element-Network/File-Sharing-Bot-Serverless.git)
 cd File-Sharing-Bot-Serverless
 npm install
 ```
@@ -269,6 +270,7 @@ Never share your bot token, CLI access token or API keys. If one was ever pushed
 
 [![Element Network](https://img.shields.io/badge/Telegram-Element%20Network-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/element_network)
 [![Element Bots](https://img.shields.io/badge/Telegram-Element%20Bots-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/element_bots)
+[![Wizard Bots](https://img.shields.io/badge/Telegram-Wizard%20Bots-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Wizard_Bots)
 
 [![animeze](https://img.shields.io/badge/GitHub-animeze-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/animeze)
 [![Element-Network](https://img.shields.io/badge/GitHub-Element--Network-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Element-Network)
